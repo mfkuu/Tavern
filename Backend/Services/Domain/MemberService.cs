@@ -6,6 +6,7 @@ using Backend.QueryExtensions;
 using Backend.Services.MailSubscriptionServices;
 using Backend.Services.OutboxWorkers;
 using Backend.Services.PaymentServices;
+using Backend.Utils.DateTime;
 using Backend.Validators;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
@@ -101,8 +102,7 @@ namespace Backend.Services.Domain
             }
 
             // Check if member is a minor and if so, require parent phone number
-            string timezoneId = Environment.GetEnvironmentVariable("AssociationTimeZone") ?? "Europe/Amsterdam";
-            TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(timezoneId);
+            TimeZoneInfo tz = AssociationTimeZoneUtils.Get();
             DateTime todayInTimeZone = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).Date;
 
             if (dto.DateOfBirth.AddYears(18).Date > todayInTimeZone &&
@@ -194,14 +194,18 @@ namespace Backend.Services.Domain
                 member.Suspended = false;
                 member.IsDeleted = true;
 
-                // Remove study enrollments that are still in progress
+                // Close study enrollments that are still in progress at the moment of deletion
+                var now = DateTimeOffset.UtcNow;
                 var activeStudyEnrollments = await db.StudyEnrollments
                     .Where(se => se.MemberId == id && se.Status == StudyStatus.Enrolled)
                     .ToListAsync(cancellationToken);
-                db.StudyEnrollments.RemoveRange(activeStudyEnrollments);
+                foreach (var studyEnrollment in activeStudyEnrollments)
+                {
+                    studyEnrollment.Status = StudyStatus.DroppedOut;
+                    studyEnrollment.CompletionDate = now;
+                }
 
                 // Check if not enrolled for any future activities
-                var now = DateTimeOffset.UtcNow;
                 var futureEnrollments = (await db.Enrollments
                         .Where(e => e.MemberId == id)
                         .Include(e => e.Activity)

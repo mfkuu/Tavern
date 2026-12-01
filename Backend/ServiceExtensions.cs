@@ -12,11 +12,13 @@ using Backend.Services.MailSubscriptionServices;
 using Backend.Services.OutboxWorkers;
 using Backend.Services.PaymentServices;
 using Backend.Services.StorageServices;
+using Backend.Utils.DateTime;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
@@ -139,29 +141,19 @@ internal static class ServiceExtensions
             c.SchemaFilter<InheritdocSchemaFilter>(xmlPath);
             c.OperationFilter<FormRequestBodyInheritdocFilter>(xmlPath);
 
-            c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
                 Name = "Authorization",
-                Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+                Type = SecuritySchemeType.Http,
                 Scheme = "Bearer",
                 BearerFormat = "JWT",
-                In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+                In = ParameterLocation.Header,
                 Description = "Paste your JWT token here"
             });
 
-            c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+            c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                {
-                    new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-                    {
-                        Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                        {
-                            Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        }
-                    },
-                    new string[] {}
-                }
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
 
             c.SchemaFilter<EnumSchemaFilter>();
@@ -287,6 +279,7 @@ internal static class ServiceExtensions
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IStudyEnrollmentService, StudyEnrollmentService>();
         services.AddScoped<IStudyService, StudyService>();
+        services.AddScoped<IStatisticsService, StatisticsService>();
         services.AddScoped<ISpecificationAnswerService, SpecificationAnswerService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IRegisterReasonService, RegisterReasonService>();
@@ -326,8 +319,7 @@ internal static class ServiceExtensions
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
         var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
-        string timezoneId = Environment.GetEnvironmentVariable("AssociationTimeZone") ?? "Europe/Amsterdam";
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(timezoneId);
+        TimeZoneInfo tz = AssociationTimeZoneUtils.Get();
         var recurringJobOptions = new RecurringJobOptions
         {
             TimeZone = tz

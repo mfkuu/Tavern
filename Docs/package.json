@@ -7,7 +7,7 @@
         "build": "fumadocs-mdx && next build",
         "start": "next start",
         "build-docs": "npm run prepare-for-build-api-docs && node scripts/generate-api-docs.mjs && node scripts/generate-backend-docs.js && node scripts/generate-frontend-docs.mjs",
-        "prepare-for-build-api-docs": "cd ../Backend && dotnet build Backend.csproj -c Release && DOTNET_ENVIRONMENT=docs swagger tofile --output ../Docs/swagger.json bin/Release/net8.0/Backend.dll v1 && cd ../Docs"
+        "prepare-for-build-api-docs": "cd ../Backend && dotnet build Backend.csproj -c Release && DOTNET_ENVIRONMENT=docs swagger tofile --output ../Docs/swagger.json bin/Release/net10.0/Backend.dll v1 && cd ../Docs"
     },
     "dependencies": {
         "@radix-ui/react-collapsible": "^1.1.4",
@@ -19,9 +19,8 @@
         "fumadocs-mdx": "^14.2.4",
         "fumadocs-openapi": "^12.4.1",
         "fumadocs-ui": "^16.17.1",
-        "glob": "^11.0.1",
         "lucide-react": "^0.479.0",
-        "next": "^16.1.1",
+        "next": "^16.4.6",
         "react": "19.2.3",
         "react-dom": "19.2.3",
         "react-syntax-highlighter": "^15.6.6",

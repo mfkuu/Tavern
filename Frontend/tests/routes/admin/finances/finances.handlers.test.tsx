@@ -242,7 +242,7 @@ describe("handleWhatsAppClick", () => {
     expect(decodeURIComponent(url)).toContain("treasurer");
   });
 
-  it("filters out enrollments that are not yet past their payment deadline", () => {
+  it("includes all activities open for payment, even before their payment deadline", () => {
     const enrollments = [
       balance({
         balance: 15,
@@ -260,8 +260,31 @@ describe("handleWhatsAppClick", () => {
 
     handleWhatsAppClick({ member, enrollments });
 
-    const url = openSpy.mock.calls[0][0] as string;
-    expect(decodeURIComponent(url)).toContain("€0.00");
+    const url = decodeURIComponent(openSpy.mock.calls[0][0] as string);
+    expect(url).toContain("- Future - €15.00");
+    expect(url).toContain("€15.00");
+  });
+
+  it("excludes enrollments without an outstanding balance", () => {
+    const enrollments = [
+      balance({
+        balance: 0,
+        enrollment: {
+          activityId: 1,
+          activity: {
+            id: 1,
+            name: "Paid",
+            paymentDeadline: "2024-05-01T00:00:00Z",
+          },
+          member,
+        },
+      } as EnrollmentBalance),
+    ];
+
+    handleWhatsAppClick({ member, enrollments });
+
+    const url = decodeURIComponent(openSpy.mock.calls[0][0] as string);
+    expect(url).not.toContain("Paid");
   });
 });
 
@@ -372,9 +395,35 @@ describe("handlePaymentsExport", () => {
 
     await vi.waitFor(() => expect(clickSpy).toHaveBeenCalled());
     expect(getPaymentsExport).toHaveBeenCalledWith({
-      query: { startDate: "2024-01-01", endDate: "2024-01-31" },
+      query: { startDate: "2024-01-01", endDate: "2024-02-01" },
       responseType: "blob",
     });
+    await vi.waitFor(() =>
+      expect(setExporting).toHaveBeenLastCalledWith(false),
+    );
+    clickSpy.mockRestore();
+  });
+
+  it.each([
+    ["2024-02-28", "2024-02-29"],
+    ["2024-02-29", "2024-03-01"],
+    ["2023-02-28", "2023-03-01"],
+    ["2024-12-31", "2025-01-01"],
+  ])("sends the day after %s as exclusive end date (%s)", async (selectedEnd, expectedEnd) => {
+    getPaymentsExport.mockResolvedValue({ data: new Blob(["a,b"]) });
+    const setExporting = vi.fn();
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+
+    handlePaymentsExport("2024-01-01", selectedEnd, setExporting);
+
+    await vi.waitFor(() => expect(clickSpy).toHaveBeenCalled());
+    expect(getPaymentsExport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: { startDate: "2024-01-01", endDate: expectedEnd },
+      }),
+    );
     await vi.waitFor(() =>
       expect(setExporting).toHaveBeenLastCalledWith(false),
     );
