@@ -65,12 +65,18 @@ public class EnrollmentResponseDTO
         {
             IsOnWaitingList = e.IsOnWaitingList,
             RegisteredOn = e.RegisteredOn,
-            IsAnonymous = e.Member != null && e.Member.IsAnonymous,
-            Member = includeMember && e.Member != null && userId.HasValue && (isBoard || e.Member.Id == userId || (e.Activity != null && e.Activity.AreParticipantsVisible && e.Activity.DateTimeEnd >= DateTime.UtcNow && (canSeeAnonymous || !e.Member.IsAnonymous)))
-                        ? toMemberDto!(e.Member)
-                        : null,
+            // Only set when the requester can still see this anonymous member (frontend shows a dashed border).
+            // Members hidden from the requester just come back with Member = null.
+            IsAnonymous = canSeeAnonymous || e.MemberId == userId ? e.Member != null && e.Member.IsAnonymous : false,
+            Member = includeMember && e.Member != null && userId.HasValue
+                    && !(!canSeeAnonymous && e.MemberId != userId && e.Member.IsAnonymous)
+                    && (isBoard || e.MemberId == userId || (e.Activity != null && e.Activity.AreParticipantsVisible && e.Activity.DateTimeEnd >= DateTime.UtcNow))
+                ? toMemberDto!(e.Member)
+                : null,
             SpecificationAnswers = e.SpecificationAnswers == null ? new List<SpecificationAnswerResponseDTO>() : e.SpecificationAnswers
-                .Where(sa => isBoard || sa.MemberId == userId || sa.Question.IsPublic && sa.Question.Activity.AreParticipantsVisible && sa.Question.Activity.DateTimeEnd >= DateTime.UtcNow && (canSeeAnonymous || e.Member == null || !e.Member.IsAnonymous))
+                // Same rule as Member: a hidden anonymous member's answers are hidden too
+                .Where(sa => !(!canSeeAnonymous && e.MemberId != userId && e.Member != null && e.Member.IsAnonymous)
+                            && (isBoard || sa.MemberId == userId || sa.Question.IsPublic && sa.Question.Activity.AreParticipantsVisible && sa.Question.Activity.DateTimeEnd >= DateTime.UtcNow))
                 .Select(sa => toAnswerDto(sa)).ToList(),
             Price = isBoard ? e.Price : null,
             Activity = e.Activity == null ? null! : includeActivity ? new ActivityResponseDTO

@@ -379,7 +379,7 @@ public class ProjectionsTests
 
         var dto = ActivityResponseDTO.ToDto(_userId, isBoard, isOrganizer: isOrganizer).Compile()(activity);
 
-        bool[] expectedAnonymous = isBoard || isOrganizer ? [false, true, false] : [false, false, true];
+        bool[] expectedAnonymous = isBoard || isOrganizer ? [false, true, false] : [false, false, false];
         Assert.Equal(expectedAnonymous, dto.Enrollments.ConvertAll(e => e.IsAnonymous));
         if (isBoard || isOrganizer)
         {
