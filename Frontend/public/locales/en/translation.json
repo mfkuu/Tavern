@@ -702,5 +702,8 @@
   "enrollment_error_unenrollment_deadline_passed": "The unenrollment deadline of this activity has passed.",
   "enrollment_error_activity_not_found": "This activity no longer exists.",
   "enrollment_error_enrollment_not_found": "This enrollment no longer exists.",
-  "enrollment_error_member_not_found": "This member could not be found."
+  "enrollment_error_member_not_found": "This member could not be found.",
+  "console_signature_made_by": "MADE BY",
+  "console_signature_title_1": "Commissioner of Internal Affairs",
+  "console_signature_title_2": "of the 20th Board of Study Association Sticky"
 }

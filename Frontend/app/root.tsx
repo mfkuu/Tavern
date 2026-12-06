@@ -22,6 +22,7 @@ import StickyLoadingLogo from "./components/StickyLoadingLogo";
 import { AppProvider } from "./context/AppContext";
 import { getActiveAuthService } from "./layout/auth-service";
 import { getEnv } from "./util/config.utils";
+import { printConsoleSignature } from "./util/signature.util";
 import {
   BOARD_THEME_SETTINGS_UPDATED_EVENT,
   loadBoardThemeSettings,
@@ -168,6 +169,11 @@ export default function App() {
       );
     };
   }, []);
+
+  // Print the signature once the translations are in, so it's in the user's language.
+  useEffect(() => {
+    if (i18nReady) printConsoleSignature(t);
+  }, [i18nReady]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: i18n.language is needed as dependency to update the title on language change.
   useEffect(() => {

@@ -702,5 +702,8 @@
   "enrollment_error_unenrollment_deadline_passed": "De afmelddeadline van deze activiteit is verstreken.",
   "enrollment_error_activity_not_found": "Deze activiteit bestaat niet (meer).",
   "enrollment_error_enrollment_not_found": "Deze aanmelding bestaat niet (meer).",
-  "enrollment_error_member_not_found": "Dit lid kon niet worden gevonden."
+  "enrollment_error_member_not_found": "Dit lid kon niet worden gevonden.",
+  "console_signature_made_by": "GEMAAKT DOOR",
+  "console_signature_title_1": "Commissaris Intern der Twintigste Bestuur",
+  "console_signature_title_2": "der Studievereniging Sticky"
 }
