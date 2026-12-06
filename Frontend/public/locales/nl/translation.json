@@ -705,5 +705,8 @@
   "enrollment_error_member_not_found": "Dit lid kon niet worden gevonden.",
   "console_signature_made_by": "GEMAAKT DOOR",
   "console_signature_title_1": "Commissaris Intern der Twintigste Bestuur",
-  "console_signature_title_2": "der Studievereniging Sticky"
+  "console_signature_title_2": "der Studievereniging Sticky",
+  "error_boundary_headline": "Oeps!",
+  "error_boundary_description": "Er is een onverwachte fout opgetreden.",
+  "error_boundary_error": "Fout"
 }

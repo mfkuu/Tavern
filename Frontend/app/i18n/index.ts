@@ -12,7 +12,7 @@ i18n
     nonExplicitSupportedLngs: true,
     load: "languageOnly",
     fallbackLng: "en",
-    debug: true,
+    debug: import.meta.env.DEV,
     detection: {
       order: ["querystring", "navigator", "cookie", "localStorage"],
       caches: ["localStorage", "cookie"],

@@ -91,7 +91,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang={currentLang}>
       <head>
-        <script src="/env-config.js" />
+        {import.meta.env.PROD && <script src="/env-config.js" />}
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -234,15 +234,19 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  // Translations may not have loaded when the app itself crashed, hence the English defaults.
+  let message = t("error_boundary_headline", "Oops!");
+  let details = t(
+    "error_boundary_description",
+    "An unexpected error occurred.",
+  );
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "404" : t("error_boundary_error", "Error");
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? t("not_found_description", "The requested page could not be found.")
         : error.statusText || details;
   } else if (error && error instanceof Error) {
     details = error.message;

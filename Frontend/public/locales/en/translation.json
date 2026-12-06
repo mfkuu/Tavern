@@ -705,5 +705,8 @@
   "enrollment_error_member_not_found": "This member could not be found.",
   "console_signature_made_by": "MADE BY",
   "console_signature_title_1": "Commissioner of Internal Affairs",
-  "console_signature_title_2": "of the 20th Board of Study Association Sticky"
+  "console_signature_title_2": "of the 20th Board of Study Association Sticky",
+  "error_boundary_headline": "Oops!",
+  "error_boundary_description": "An unexpected error occurred.",
+  "error_boundary_error": "Error"
 }
