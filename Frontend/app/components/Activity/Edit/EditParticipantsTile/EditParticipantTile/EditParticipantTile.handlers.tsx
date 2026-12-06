@@ -6,7 +6,7 @@ import {
   type EnrollmentResponseDto,
   patchEnrollmentsByActivityIdByMemberId,
 } from "~/api";
-import { appendErrorMessage } from "~/util/error.util";
+import { appendErrorMessage, getFriendlyErrorMessage } from "~/util/error.util";
 
 /**
  * Handles the administrative removal of a participant from an activity.
@@ -57,7 +57,7 @@ export const handleParticipantUnenroll = ({
     loading: t("unenrolling_participant"),
     success: t("participant_unenrolled"),
     error: (error) =>
-      appendErrorMessage(t("failed_to_unenroll_participant"), error),
+      getFriendlyErrorMessage(t("failed_to_unenroll_participant"), error),
   });
 };
 

@@ -5,7 +5,7 @@ import {
   type EnrollmentResponseDto,
   patchEnrollmentsByActivityIdByMemberId,
 } from "~/api";
-import { appendErrorMessage } from "~/util/error.util";
+import { getFriendlyErrorMessage } from "~/util/error.util";
 
 type WaitingListActionArgs = {
   activityId: number;
@@ -55,7 +55,7 @@ export const handleWaitinglistUnenroll = ({
     loading: t("unenrolling_participant"),
     success: t("participant_unenrolled"),
     error: (error) =>
-      appendErrorMessage(t("failed_to_unenroll_participant"), error),
+      getFriendlyErrorMessage(t("failed_to_unenroll_participant"), error),
   });
 };
 
@@ -101,7 +101,7 @@ export const handleMoveFromWaitinglist = ({
     loading: t("moving_participant_to_participants"),
     success: t("participant_moved_to_participants"),
     error: (error) =>
-      appendErrorMessage(
+      getFriendlyErrorMessage(
         t("failed_to_move_participant_to_participants"),
         error,
       ),

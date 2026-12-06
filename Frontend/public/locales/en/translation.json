@@ -687,5 +687,20 @@
   "statistics_activity_distribution_subtitle": "How many members went to 1, 2, 3 or more activities in {{year}}. Members who didn't go to any activity aren't included.",
   "statistics_activities_count_one": "{{count}} activity",
   "statistics_activities_count_other": "{{count}} activities",
-  "statistics_activities_range": "{{from}} to {{to}} activities"
+  "statistics_activities_range": "{{from}} to {{to}} activities",
+  "enrollment_error_no_paid_membership": "You can only enroll in activities with a paid membership.",
+  "enrollment_error_member_suspended": "This account is suspended and cannot enroll in activities.",
+  "enrollment_error_already_enrolled": "There already is an enrollment for this activity (possibly on the waiting list).",
+  "enrollment_error_age_requirement": "This activity is only for members aged 18 or older.",
+  "enrollment_error_missing_answers": "Not all mandatory questions have been answered.",
+  "enrollment_error_invalid_questions": "One or more questions do not belong to this activity. Reload the page and try again.",
+  "enrollment_error_answer_deadline_passed": "The deadline to answer or change this question has passed.",
+  "enrollment_error_activity_not_visible": "You cannot enroll in this activity.",
+  "enrollment_error_not_open": "Enrollment for this activity is not open (yet).",
+  "enrollment_error_enrollment_deadline_passed": "The enrollment deadline of this activity has passed.",
+  "enrollment_error_activity_started": "This activity has already started, you can no longer unenroll.",
+  "enrollment_error_unenrollment_deadline_passed": "The unenrollment deadline of this activity has passed.",
+  "enrollment_error_activity_not_found": "This activity no longer exists.",
+  "enrollment_error_enrollment_not_found": "This enrollment no longer exists.",
+  "enrollment_error_member_not_found": "This member could not be found."
 }
