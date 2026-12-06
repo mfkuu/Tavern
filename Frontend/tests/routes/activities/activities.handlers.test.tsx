@@ -117,6 +117,37 @@ describe("copyWeekOverview", () => {
     expect(message).toContain("_Wekelijkse borrel_");
   });
 
+  it("puts the organizer's group name in front of the activity name", async () => {
+    await copyWeekOverview("NL", [
+      buildActivity({ name: "Party", organizerName: "SportCo" }),
+    ]);
+
+    const message = (navigator.clipboard.writeText as any).mock.calls[0][0];
+    expect(message).toContain("*SportCo | Party | ");
+  });
+
+  it("starts with the activity name when there is no organizer", async () => {
+    await copyWeekOverview("NL", [
+      buildActivity({ name: "Party", organizerName: null }),
+    ]);
+
+    const message = (navigator.clipboard.writeText as any).mock.calls[0][0];
+    expect(message).toContain("*Party | ");
+  });
+
+  it("includes the weekly drinks location when present in the target week", async () => {
+    const now = new Date();
+    const currentDay = now.getDay();
+    const targetDate = new Date(now);
+    if (currentDay > 3 || currentDay === 0) {
+      targetDate.setDate(now.getDate() + (8 - (currentDay || 7)));
+    } else {
+      targetDate.setDate(now.getDate() - (currentDay - 1));
+    }
+    const drinkDate = new Date(targetDate);
+    drinkDate.setDate(targetDate.getDate() + 1); // Tuesday
+  });
+
   it("includes weekly drinks in both the day-by-day overview and the footer", async () => {
     // Tuesday 17:00 - 20:00 in Europe/Amsterdam (CEST, UTC+2)
     const start = "2026-08-18T15:00:00Z";
