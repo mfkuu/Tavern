@@ -623,7 +623,7 @@
   "setup_2fa": "Setup 2FA",
   "manage_or_remove_2fa_devices": "Manage or Remove 2FA Devices",
   "text": "Text",
-  "true_or_false": "True or False",
+  "toggle": "Toggle",
   "number": "Number",
   "date_and_time": "Date and Time",
   "multiple_choice": "Multiple Choice",

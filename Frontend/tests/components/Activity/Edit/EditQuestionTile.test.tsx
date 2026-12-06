@@ -81,7 +81,7 @@ describe("EditQuestionTile", () => {
         onUpdate={onUpdate}
       />,
     );
-    // The select's option text is the translated label ("text"/"true_or_false"/...),
+    // The select's option text is the translated label ("text"/"toggle_"/...),
     // not the underlying enum value, so it can't be queried by display value - use its
     // own <label> (t("type") -> "type" in the test i18n setup) instead.
     fireEvent.change(screen.getByLabelText("type"), {

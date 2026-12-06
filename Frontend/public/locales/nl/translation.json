@@ -623,7 +623,7 @@
   "setup_2fa": "2FA instellen",
   "manage_or_remove_2fa_devices": "2FA apparaten beheren/verwijderen",
   "text": "Tekst",
-  "true_or_false": "Waar of niet waar",
+  "toggle": "Schakelaar",
   "number": "Nummer",
   "date_and_time": "Datum en tijd",
   "multiple_choice": "Meerkeuze",
