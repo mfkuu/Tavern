@@ -248,7 +248,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       error.status === 404
         ? t("not_found_description", "The requested page could not be found.")
         : error.statusText || details;
-  } else if (error && error instanceof Error) {
+  } else if (import.meta.env.DEV && error && error instanceof Error) {
+    // Only in development: error messages and stack traces expose internals to visitors.
     details = error.message;
     stack = error.stack;
   }
