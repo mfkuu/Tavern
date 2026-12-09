@@ -122,7 +122,7 @@ namespace Backend.Services.AccountingToolServices
             return new
             {
                 GLAccount = StringUtils.NullIfBlank(payment.Activity?.GLAccountId) ?? StringUtils.NullIfBlank(payment.Activity?.Organizer?.DefaultGLAccount),
-                Description = $"{payment.Activity?.Name}",
+                Description = payment.Activity?.GetAccountingDescription() ?? "",
                 VATCode = MapVat(payment.Activity?.VatRate),
                 CostCenter = StringUtils.NullIfBlank(payment.Activity?.CostCenterId) ?? StringUtils.NullIfBlank(payment.Activity?.Organizer?.DefaultCostCenter),
                 CostUnit = StringUtils.NullIfBlank(payment.Activity?.CostUnitId) ?? StringUtils.NullIfBlank(payment.Activity?.Organizer?.DefaultCostUnit),
@@ -135,7 +135,7 @@ namespace Backend.Services.AccountingToolServices
             return new
             {
                 GLAccount = _db.Settings.Where(s => s.Name == "MembershipGLAccount").Select(s => s.Value).FirstOrDefault(),
-                Description = "Lidmaatschap",
+                Description = payment.Member != null ? $"Lidmaatschap - {payment.Member.FirstName} {payment.Member.LastName}" : "Lidmaatschap",
                 VATCode = _db.Settings.Where(s => s.Name == "MembershipVATCode").Select(s => s.Value).FirstOrDefault() ?? "0",
                 CostCenter = StringUtils.NullIfBlank(_db.Settings.Where(s => s.Name == "MembershipCostCenter").Select(s => s.Value).FirstOrDefault()),
                 CostUnit = StringUtils.NullIfBlank(_db.Settings.Where(s => s.Name == "MembershipCostUnit").Select(s => s.Value).FirstOrDefault()),
@@ -162,7 +162,7 @@ namespace Backend.Services.AccountingToolServices
             return new
             {
                 GLAccount = _db.Settings.Where(s => s.Name == "BegunstigerGLAccount").Select(s => s.Value).FirstOrDefault(),
-                Description = "Begunstiger",
+                Description = payment.Member != null ? $"Begunstigerschap - {payment.Member.FirstName} {payment.Member.LastName}" : "Begunstigerschap",
                 VATCode = _db.Settings.Where(s => s.Name == "BegunstigerVATCode").Select(s => s.Value).FirstOrDefault() ?? "0",
                 CostCenter = StringUtils.NullIfBlank(_db.Settings.Where(s => s.Name == "BegunstigerCostCenter").Select(s => s.Value).FirstOrDefault()),
                 CostUnit = StringUtils.NullIfBlank(_db.Settings.Where(s => s.Name == "BegunstigerCostUnit").Select(s => s.Value).FirstOrDefault()),

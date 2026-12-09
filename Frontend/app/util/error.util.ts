@@ -17,6 +17,32 @@ const KNOWN_ERROR_TRANSLATION_KEYS: Record<string, string> = {
     "pending_begunstiger_payment",
   "There is already a pending payment. Please finish that one or come back later.":
     "pending_payment",
+  // Activity enrollments (see Backend/Validators/EnrollmentValidator.cs and EnrollmentService.cs)
+  "Member does not have a paid membership payment.":
+    "enrollment_error_no_paid_membership",
+  "Member is suspended and cannot enroll in activities.":
+    "enrollment_error_member_suspended",
+  "Member is already enrolled (or on waiting list).":
+    "enrollment_error_already_enrolled",
+  "Member does not meet the age requirement for this activity.":
+    "enrollment_error_age_requirement",
+  "Missing mandatory answers.": "enrollment_error_missing_answers",
+  "Invalid specification question(s).": "enrollment_error_invalid_questions",
+  "Cannot answer or change this question after its answer deadline has passed.":
+    "enrollment_error_answer_deadline_passed",
+  "Cannot modify this specification answer after its answer deadline has passed.":
+    "enrollment_error_answer_deadline_passed",
+  "Activity is not visible for enrollment.":
+    "enrollment_error_activity_not_visible",
+  "Activity is not open for enrollment.": "enrollment_error_not_open",
+  "Enrollment deadline has passed.":
+    "enrollment_error_enrollment_deadline_passed",
+  "Activity has already started.": "enrollment_error_activity_started",
+  "Unenrollment deadline has passed.":
+    "enrollment_error_unenrollment_deadline_passed",
+  "Activity not found.": "enrollment_error_activity_not_found",
+  "Enrollment not found.": "enrollment_error_enrollment_not_found",
+  "Member not found.": "enrollment_error_member_not_found",
 };
 
 const getValidationErrorMessage = (errors: unknown): string | undefined => {

@@ -17,11 +17,14 @@ import i18n from "./i18n";
 import "./app.css";
 import { t } from "i18next";
 import Cookies from "js-cookie";
-import FaviconHandler from "./components/FavIconHandler";
+import { recoverFromUnauthorized } from "./auth/unauthorized";
 import StickyLoadingLogo from "./components/StickyLoadingLogo";
 import { AppProvider } from "./context/AppContext";
 import { getActiveAuthService } from "./layout/auth-service";
+import { disableZoomInApp } from "./util/app-mode";
 import { getEnv } from "./util/config.utils";
+import { registerServiceWorker } from "./util/service-worker";
+import { printConsoleSignature } from "./util/signature.util";
 import {
   BOARD_THEME_SETTINGS_UPDATED_EVENT,
   loadBoardThemeSettings,
@@ -50,16 +53,12 @@ client.setConfig({
 client.instance.interceptors.response.use(
   async (response: AxiosResponse) => response,
   (error: AxiosError) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        console.warn("Unauthorized, redirecting...");
-        window.location.href = "/logout";
-      } else if (error.response.status === 403) {
-        console.warn("Forbidden - user does not have access to this resource.");
-        if (window.location.pathname !== "/403") {
-          window.location.href = "/403";
-        }
-      }
+    if (error.response?.status === 401) {
+      return recoverFromUnauthorized(
+        error,
+        client.instance,
+        getActiveAuthService(),
+      );
     }
     return Promise.reject(error);
   },
@@ -76,10 +75,9 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
-  {
-    rel: "icon",
-    href: "/favicon.svg",
-  },
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "manifest", href: "/manifest.webmanifest" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
 ];
 
 const getDocumentLanguage = () =>
@@ -90,9 +88,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang={currentLang}>
       <head>
-        <script src="/env-config.js" />
+        {import.meta.env.PROD && <script src="/env-config.js" />}
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fa6b20" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Koala" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <Meta />
         <Links />
       </head>
@@ -138,6 +141,8 @@ export default function App() {
     );
 
     setIsClient(true);
+    void registerServiceWorker();
+    disableZoomInApp();
     const checkI18n = () => {
       if (i18n.isInitialized && i18n.hasLoadedNamespace("translation")) {
         setI18nReady(true);
@@ -168,6 +173,11 @@ export default function App() {
       );
     };
   }, []);
+
+  // Print the signature once the translations are in, so it's in the user's language.
+  useEffect(() => {
+    if (i18nReady) printConsoleSignature(t);
+  }, [i18nReady]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: i18n.language is needed as dependency to update the title on language change.
   useEffect(() => {
@@ -220,7 +230,6 @@ export default function App() {
 
   return (
     <AppProvider>
-      <FaviconHandler />
       {isClient && <Toaster position="bottom-right" />}
       <Outlet />
     </AppProvider>
@@ -228,17 +237,22 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  // Translations may not have loaded when the app itself crashed, hence the English defaults.
+  let message = t("error_boundary_headline", "Oops!");
+  let details = t(
+    "error_boundary_description",
+    "An unexpected error occurred.",
+  );
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "404" : t("error_boundary_error", "Error");
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? t("not_found_description", "The requested page could not be found.")
         : error.statusText || details;
-  } else if (error && error instanceof Error) {
+  } else if (import.meta.env.DEV && error && error instanceof Error) {
+    // Only in development: error messages and stack traces expose internals to visitors.
     details = error.message;
     stack = error.stack;
   }

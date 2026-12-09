@@ -30,6 +30,15 @@
   --board-primary-dark: #ca5617;
 }
 
+/* In the installed app: no zooming in by double tapping, nor pulling the page around. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+}
+
 html,
 body {
   @apply bg-white;

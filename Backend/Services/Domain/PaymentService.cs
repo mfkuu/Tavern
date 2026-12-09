@@ -205,6 +205,7 @@ namespace Backend.Services.Domain
                 .ToListAsync(ct);
 
             var begunstigerPayments = await db.BegunstigerPayments
+                .Include(p => p.Member)
                 .Where(p => p.PaidAt >= startUtc && p.PaidAt < endUtc && !p.ManuallyMarkedAsPaid)
                 .ToListAsync(ct);
 
@@ -726,14 +727,12 @@ namespace Backend.Services.Domain
             foreach (var p in enrollmentPayments)
             {
                 var glAccount = StringUtils.NullIfBlank(p.Activity?.GLAccountId) ?? StringUtils.NullIfBlank(p.Activity?.Organizer?.DefaultGLAccount) ?? activityGLAccountFallback;
-                var groupName = p.Activity?.Organizer?.Name ?? "Unknown Organizer";
-                var activityName = p.Activity?.Name ?? "Unknown Activity";
                 var costCenter = StringUtils.NullIfBlank(p.Activity?.CostCenterId) ?? BlankIfWhitespace(p.Activity?.Organizer?.DefaultCostCenter);
                 var costUnit = StringUtils.NullIfBlank(p.Activity?.CostUnitId) ?? BlankIfWhitespace(p.Activity?.Organizer?.DefaultCostUnit);
                 var vatCode = p.Activity?.VatRate?.ToString() ?? "";
                 var price = p.Price;
 
-                var description = $"{activityName}";
+                var description = p.Activity?.GetAccountingDescription() ?? "Unknown Activity";
                 csv.AppendLine(CsvUtils.FormatLine("", glAccount, description, vatCode, price, costCenter, costUnit));
             }
 
@@ -757,7 +756,7 @@ namespace Backend.Services.Domain
 
             foreach (var p in begunstigerPayments)
             {
-                var description = "Begunstiger";
+                var description = p.Member != null ? $"Begunstigerschap - {p.Member.FirstName} {p.Member.LastName}" : "Begunstigerschap";
                 var price = p.Price;
 
                 csv.AppendLine(CsvUtils.FormatLine("", begunstigerGLAccount, description, begunstigerVatCode, price, begunstigerCostCenter, begunstigerCostUnit));

@@ -424,7 +424,7 @@ public class EnrollmentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateEnrollment_ActivityNotVisible_ThrowsUnauthorizedException()
+    public async Task CreateEnrollment_ActivityNotVisible_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Secret Activity");
@@ -438,7 +438,7 @@ public class EnrollmentServiceTests : IDisposable
         _permissionService.IsBoardOrCandidateBoardMember(member.Id).Returns(false);
 
         var dto = new PostEnrollmentDTO { MemberId = member.Id, ActivityId = activity.Id };
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.CreateEnrollment(dto, member.Id, CancellationToken.None));
     }
 
@@ -469,7 +469,7 @@ public class EnrollmentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateEnrollment_EnrollableFalseAndOpenDateInFuture_ThrowsUnauthorizedAccessException()
+    public async Task CreateEnrollment_EnrollableFalseAndOpenDateInFuture_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Activity Future");
@@ -485,12 +485,12 @@ public class EnrollmentServiceTests : IDisposable
 
         var dto = new PostEnrollmentDTO { MemberId = member.Id, ActivityId = activity.Id };
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.CreateEnrollment(dto, member.Id, CancellationToken.None));
     }
 
     [Fact]
-    public async Task CreateEnrollment_DeadlinePassed_ThrowsUnauthorizedAccessException()
+    public async Task CreateEnrollment_DeadlinePassed_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Activity Old");
@@ -505,7 +505,7 @@ public class EnrollmentServiceTests : IDisposable
 
         var dto = new PostEnrollmentDTO { MemberId = member.Id, ActivityId = activity.Id };
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.CreateEnrollment(dto, member.Id, CancellationToken.None));
     }
 
@@ -680,7 +680,7 @@ public class EnrollmentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DeleteEnrollment_DeadlinePassed_ThrowsUnauthorizedAccessException()
+    public async Task DeleteEnrollment_DeadlinePassed_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Deadline Passed");
@@ -697,7 +697,7 @@ public class EnrollmentServiceTests : IDisposable
 
         _permissionService.IsBoardOrCandidateBoardMember(member.Id).Returns(false);
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.DeleteEnrollment(activity.Id, member.Id, member.Id, CancellationToken.None));
     }
 
@@ -761,7 +761,7 @@ public class EnrollmentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task UpdateEnrollment_DeadlinePassed_ThrowsUnauthorizedAccessException()
+    public async Task UpdateEnrollment_DeadlinePassed_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Deadline Passed");
@@ -779,7 +779,7 @@ public class EnrollmentServiceTests : IDisposable
 
         var dto = new PostEnrollmentDTO { MemberId = member.Id, ActivityId = activity.Id };
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.UpdateEnrollment(dto, member.Id, CancellationToken.None));
     }
 
@@ -878,7 +878,7 @@ public class EnrollmentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task PatchEnrollment_DeadlinePassed_ThrowsUnauthorizedAccessException()
+    public async Task PatchEnrollment_DeadlinePassed_ThrowsInvalidOperationException()
     {
         var member = CreateMember("1234567");
         var activity = CreateActivity("Deadline Passed");
@@ -897,7 +897,7 @@ public class EnrollmentServiceTests : IDisposable
         var patchDoc = new JsonPatchDocument<Enrollment>();
         patchDoc.Replace(e => e.SpecificationAnswers, new List<SpecificationAnswer>());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             _service.PatchEnrollment(activity.Id, member.Id, patchDoc, member.Id, CancellationToken.None));
     }
 

@@ -365,7 +365,7 @@ public class EnrollmentService : IEnrollmentService
     {
         if (!activity.ShowInKoala)
         {
-            throw new UnauthorizedAccessException("Activity is not visible for enrollment.");
+            throw new InvalidOperationException("Activity is not visible for enrollment.");
         }
 
         if (!activity.IsEnrollable)
@@ -378,13 +378,13 @@ public class EnrollmentService : IEnrollmentService
             }
             else
             {
-                throw new UnauthorizedAccessException("Activity is not open for enrollment.");
+                throw new InvalidOperationException("Activity is not open for enrollment.");
             }
         }
 
         var enrollmentDeadline = activity.EnrollmentDeadline ?? activity.DateTimeEnd;
         if (enrollmentDeadline < DateTime.UtcNow && !isBoardMember)
-            throw new UnauthorizedAccessException("Enrollment deadline has passed.");
+            throw new InvalidOperationException("Enrollment deadline has passed.");
     }
 
     private void EnsureActivityUnenrollmentOpen(Activity activity, bool isBoardMember)
@@ -393,19 +393,19 @@ public class EnrollmentService : IEnrollmentService
 
         if (activity.IsEnrollable == false)
         {
-            throw new UnauthorizedAccessException("Activity is not open for enrollment.");
+            throw new InvalidOperationException("Activity is not open for enrollment.");
         }
 
         if (activity.UnenrollmentDeadline == null)
         {
             if (activity.DateTimeStart < DateTime.UtcNow)
             {
-                throw new UnauthorizedAccessException("Activity has already started.");
+                throw new InvalidOperationException("Activity has already started.");
             }
         }
         else if (activity.UnenrollmentDeadline < DateTime.UtcNow)
         {
-            throw new UnauthorizedAccessException("Unenrollment deadline has passed.");
+            throw new InvalidOperationException("Unenrollment deadline has passed.");
         }
     }
 

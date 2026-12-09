@@ -10,7 +10,7 @@ import {
 } from "~/api";
 import type { IAuthService } from "~/auth/IAuthService";
 import { formatPromoPrice, formatPromoTimeRange } from "~/util/date.util";
-import { appendErrorMessage } from "~/util/error.util";
+import { appendErrorMessage, getFriendlyErrorMessage } from "~/util/error.util";
 import {
   formatForGoogleCalendar,
   formatForWhatsApp,
@@ -170,7 +170,7 @@ export const handleEnrollment = async (
 
       return "";
     },
-    error: (error) => appendErrorMessage(t("enrollment_failed"), error),
+    error: (error) => getFriendlyErrorMessage(t("enrollment_failed"), error),
   });
 };
 
@@ -275,7 +275,7 @@ export const handleUpdateEnrollment = async (
   toast.promise(updateProcess(), {
     loading: t("saving"),
     success: t("answers_updated"),
-    error: (error) => appendErrorMessage(t("update_failed"), error),
+    error: (error) => getFriendlyErrorMessage(t("update_failed"), error),
   });
 };
 
@@ -331,7 +331,7 @@ export const handleUnenrollment = async (
   toast.promise(unenrollmentProcess(), {
     loading: t("signing_out"),
     success: t("unenrollment_successful"),
-    error: (error) => appendErrorMessage(t("unenrollment_failed"), error),
+    error: (error) => getFriendlyErrorMessage(t("unenrollment_failed"), error),
   });
 };
 
@@ -358,7 +358,7 @@ export const handleCopyForWhatsapp = async (
   const location = activity.location || "TBA";
   const price = formatPromoPrice(activity.price, isDutch ? "NL" : "EN");
 
-  const header = `*${activity.name} | ${timeRange} | ${location} |  ${price}*`;
+  const header = `*${activity.organizerName ? `${activity.organizerName} | ` : ""}${activity.name} | ${timeRange} | ${location} |  ${price}*`;
   const rawDesc = isDutch
     ? activity.shortDutchDescription || activity.dutchDescription
     : activity.shortEnglishDescription || activity.englishDescription;

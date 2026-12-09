@@ -80,7 +80,7 @@ export default function EditQuestionTile({
           onChange={(e) => onUpdate("type", e.target.value)}
           options={[
             { value: "String", label: t("text") },
-            { value: "Boolean", label: t("true_or_false") },
+            { value: "Boolean", label: t("toggle") },
             { value: "Number", label: t("number") },
             { value: "Date", label: t("date") },
             { value: "DateTime", label: t("date_and_time") },
