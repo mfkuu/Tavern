@@ -37,6 +37,18 @@
     touch-action: manipulation;
     overscroll-behavior: none;
   }
+
+  /* Nor a scrollbar for the page, like a native app. Scrolling itself still works. */
+  html,
+  body,
+  main {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  main::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 html,
